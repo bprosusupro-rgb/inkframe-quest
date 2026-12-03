@@ -1,0 +1,22 @@
+diff --git a/src/dgl/ops/ffmpeg_process.cpp b/src/dgl/ops/ffmpeg_process.cpp
+index 2e1eec6..d1407a5 100644
+--- a/src/dgl/ops/ffmpeg_process.cpp
++++ b/src/dgl/ops/ffmpeg_process.cpp
+@@ -207,6 +207,9 @@ namespace sd::dgl::ops {
+ 
+     public:
+         void start(const std::filesystem::path& executable, const std::vector<std::filesystem::path>& args, const ProcessPipe& in, const ProcessPipe& out, const ProcessPipe& err) {
++#ifdef __ANDROID__
++            throw std::runtime_error("External FFmpeg is unavailable on Android");
++#else
+             const auto& program = executable.native();
+             std::vector<char*> argv{const_cast<char*>(program.c_str())};
+             for (const auto& arg : args)
+@@ -232,6 +235,7 @@ namespace sd::dgl::ops {
+             posix_spawn_file_actions_destroy(&actions);
+             if (error)
+                 throw std::runtime_error("cannot start FFmpeg (OS error " + std::to_string(error) + ")");
++#endif
+         }
+ 
+         bool wait(int& exit_code) {

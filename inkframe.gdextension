@@ -1,0 +1,7 @@
+[configuration]
+entry_symbol = "inkframe_init"
+compatibility_minimum = "4.5"
+
+[libraries]
+android.arm64 = "res://bin/libinkframe.so"
+linux.x86_64 = "res://bin/libinkframe.linux.so"
