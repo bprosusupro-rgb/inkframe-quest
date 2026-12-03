@@ -1,0 +1,25 @@
+name: Publish Inkframe 0.3.0
+on:
+  push:
+    branches:
+      - downloads/v0.3.0
+    paths:
+      - Inkframe-Offline-Quest.apk
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Verify and upload the signed APK
+        shell: bash
+        run: |
+          git clone --depth 1 --branch downloads/v0.3.0 "https://github.com/$GH_REPO.git" delivery
+          cd delivery
+          sha256sum -c SHA256SUMS
+          gh release create v0.3.0 Inkframe-Offline-Quest.apk \
+            --target 9f3396e351ed2567e5079bd56c80566e8b598ac7 \
+            --title 'Inkframe Offline 0.3.0' --prerelease --notes-file release-notes.md
