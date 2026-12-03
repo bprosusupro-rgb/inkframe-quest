@@ -9,6 +9,7 @@
 #include <cstring>
 #include <memory>
 #include <mutex>
+#include <vector>
 
 namespace {
 
@@ -42,7 +43,7 @@ protected:
         ClassDB::bind_method(D_METHOD("cancel"), &InkframeEngine::cancel);
         ClassDB::bind_method(D_METHOD("get_sampling_step"), &InkframeEngine::get_sampling_step);
         ClassDB::bind_method(D_METHOD("render", "checkpoint", "prompt", "negative", "width",
-                                    "height", "seed", "steps", "guidance"), &InkframeEngine::render);
+                                    "height", "seed", "steps", "guidance", "settings"), &InkframeEngine::render);
     }
 
 public:
@@ -65,10 +66,13 @@ public:
     }
 
     Dictionary render(const String &checkpoint, const String &prompt, const String &negative,
-                      int width, int height, int64_t seed, int steps, double guidance) {
+                      int width, int height, int64_t seed, int steps, double guidance,
+                      const Dictionary &settings) {
         using Options = std::unique_ptr<sd_opt_t, decltype(&sd_opt_free)>;
         Options model_options(sd_ctx_opt_create(), sd_opt_free);
         Options image_options(sd_img_gen_opt_create(), sd_opt_free);
+        const String sampler = settings.get("sampler", "euler_a");
+        const String scheduler = settings.get("scheduler", "auto");
         if (!model_options || !image_options ||
             sd_opt_set_string(model_options.get(), "model_path", checkpoint.utf8().get_data()) ||
             sd_opt_set_string(model_options.get(), "backend", "cpu") ||
@@ -82,10 +86,26 @@ public:
             sd_opt_set_int(image_options.get(), "height", height) ||
             sd_opt_set_int(image_options.get(), "seed", seed) ||
             sd_opt_set_int(image_options.get(), "sample.steps", steps) ||
-            sd_opt_set_string(image_options.get(), "sample.method", "euler_a") ||
+            sd_opt_set_string(image_options.get(), "sample.method", sampler.utf8().get_data()) ||
+            sd_opt_set_string(image_options.get(), "sample.scheduler", scheduler.utf8().get_data()) ||
             sd_opt_set_float(image_options.get(), "sample.guidance.txt_cfg", guidance) ||
             sd_opt_set_bool(image_options.get(), "vae_tiling.enabled", true)) {
             return error("Couldn’t configure the renderer.");
+        }
+
+        const Array adapters = settings.get("adapters", Array());
+        std::vector<CharString> adapter_paths;
+        std::vector<sd_lora_t> loras;
+        adapter_paths.reserve(adapters.size());
+        loras.reserve(adapters.size());
+        for (int64_t index = 0; index < adapters.size(); ++index) {
+            const Dictionary adapter = adapters[index];
+            const String path = adapter["path"];
+            adapter_paths.push_back(path.utf8());
+            loras.push_back({false, float(double(adapter["strength"])), adapter_paths.back().get_data()});
+        }
+        if (!loras.empty() && sd_opt_set_loras(image_options.get(), "loras", loras.data(), loras.size())) {
+            return error("Couldn’t configure the selected LoRAs.");
         }
 
         sd_ctx_t *raw_context = nullptr;

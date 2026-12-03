@@ -5,6 +5,7 @@ config/name="Inkframe"
 run/main_scene="res://studio.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
+run/max_fps=30
 
 [display]
 window/size/viewport_width=1120
@@ -18,6 +19,6 @@ pointing/emulate_mouse_from_touch=true
 [rendering]
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-environment/defaults/default_clear_color=Color(0.047, 0.051, 0.078, 1)
+environment/defaults/default_clear_color=Color(0.043, 0.063, 0.055, 1)
 
 textures/vram_compression/import_etc2_astc=true

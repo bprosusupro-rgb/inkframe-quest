@@ -12,7 +12,7 @@ Inkframe is a Godot Android app for generating SDXL illustrations on a Quest 3S.
 
 Use an all-in-one **SDXL GGUF checkpoint** built for stable-diffusion.cpp. The checkpoint must contain the UNet, both text encoders, and the VAE. Model weights are a separate download. For Illustrious-style results, you can start with the [Illustrious XL v2.0 Q4_K_S GGUF](https://huggingface.co/off-grid-ai/illustrious-xl-v2.0-GGUF/blob/main/illustrious-xl-v2.0-Q4_K_S.gguf), about 2.8 GB. A ComfyUI GGUF that contains only the UNet is incomplete for this app.
 
-Use **Import GGUF** if your headset opens a file picker. Some Quest system versions may lack a compatible file picker. You can also copy the model over USB during setup.
+In **Checkpoint**, use **Import GGUF** if your headset opens a file picker. Some Quest system versions may lack a compatible file picker. You can also copy the model over USB during setup.
 
 ```sh
 adb push illustrious-xl-v2.0-Q4_K_S.gguf /sdcard/Android/data/app.inkframe.offline/files/models/
@@ -24,7 +24,21 @@ To convert an all-in-one SDXL safetensors checkpoint on your computer, use the s
 sd-cli -M convert -m Illustrious.safetensors -o Illustrious-Q4_0.gguf --type q4_0
 ```
 
-After copying, tap **Scan for models**, choose the checkpoint, enter a prompt, and tap **Generate image**. Start at 384 × 384 with 12 steps. Higher resolutions and larger checkpoints use more memory. CPU generation may take several minutes or longer, and Quest firmware and running apps affect available RAM. PNG outputs are saved in Inkframe's own gallery.
+After copying, tap **Scan files** in **Checkpoint**, select the model, and write a prompt. **Draft** uses 384 × 384 and 12 steps. **Illustration** uses 512 × 512 and 20 steps. **Detail** uses 640 × 640 and 28 steps. The latter two presets use DPM++ 2M with the Karras scheduler. Select a preset before adjusting individual controls.
+
+Higher resolutions and larger checkpoints use more memory. CPU generation may take several minutes or longer, and Quest firmware and running apps affect available RAM. Test **Draft** first on your headset. PNG outputs are saved in Inkframe's gallery.
+
+## Use LoRAs
+
+In **LoRAs**, use **Import LoRA** to select an SDXL adapter in `.safetensors` format. If the file picker is unavailable, copy each adapter over USB after opening the app once.
+
+```sh
+adb push My-Style.safetensors /sdcard/Android/data/app.inkframe.offline/files/loras/
+```
+
+Tap **Scan** on the LoRAs tab after copying. Enable each adapter you want to use, set its strength, and include its trigger words in the prompt if its author specifies any. The app remembers the enabled state and strength for each file. Several adapters can be enabled for one image. Adapters trained for a different base model, such as Flux or SD 1.5, are incompatible with SDXL.
+
+Version 0.3.0 installs over version 0.2.0 using `adb install -r Inkframe-Offline-Quest.apk` and keeps the existing gallery and checkpoints.
 
 ## Build from source
 
