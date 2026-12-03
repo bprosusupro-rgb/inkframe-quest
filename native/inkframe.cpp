@@ -41,7 +41,7 @@ protected:
         ClassDB::bind_method(D_METHOD("prepare"), &InkframeEngine::prepare);
         ClassDB::bind_method(D_METHOD("cancel"), &InkframeEngine::cancel);
         ClassDB::bind_method(D_METHOD("get_sampling_step"), &InkframeEngine::get_sampling_step);
-        ClassDB::bind_method(D_METHOD("render", "checkpoint", "components", "prompt", "negative", "width",
+        ClassDB::bind_method(D_METHOD("render", "checkpoint", "prompt", "negative", "width",
                                     "height", "seed", "steps", "guidance"), &InkframeEngine::render);
     }
 
@@ -64,17 +64,13 @@ public:
         return sampling_step.load(std::memory_order_relaxed);
     }
 
-    Dictionary render(const String &checkpoint, const Dictionary &components,
-                      const String &prompt, const String &negative,
+    Dictionary render(const String &checkpoint, const String &prompt, const String &negative,
                       int width, int height, int64_t seed, int steps, double guidance) {
         using Options = std::unique_ptr<sd_opt_t, decltype(&sd_opt_free)>;
         Options model_options(sd_ctx_opt_create(), sd_opt_free);
         Options image_options(sd_img_gen_opt_create(), sd_opt_free);
-        const bool split_checkpoint =
-            components.has("clip_l_path") && components.has("clip_g_path") && components.has("vae_path");
-        const char *checkpoint_option = split_checkpoint ? "diffusion_model_path" : "model_path";
         if (!model_options || !image_options ||
-            sd_opt_set_string(model_options.get(), checkpoint_option, checkpoint.utf8().get_data()) ||
+            sd_opt_set_string(model_options.get(), "model_path", checkpoint.utf8().get_data()) ||
             sd_opt_set_string(model_options.get(), "backend", "cpu") ||
             sd_opt_set_int(model_options.get(), "n_threads", 4) ||
             sd_opt_set_bool(model_options.get(), "enable_mmap", true) ||
@@ -90,13 +86,6 @@ public:
             sd_opt_set_float(image_options.get(), "sample.guidance.txt_cfg", guidance) ||
             sd_opt_set_bool(image_options.get(), "vae_tiling.enabled", true)) {
             return error("Couldn’t configure the renderer.");
-        }
-
-        for (const char *key : {"clip_l_path", "clip_g_path", "vae_path"}) {
-            const String path = components.get(key, String());
-            if (!path.is_empty() && sd_opt_set_string(model_options.get(), key, path.utf8().get_data())) {
-                return error("Couldn’t load the additional SDXL components.");
-            }
         }
 
         sd_ctx_t *raw_context = nullptr;

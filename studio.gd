@@ -5,10 +5,6 @@ const CONFIG := "user://studio.cfg"
 const GALLERY := "user://images"
 const MODEL_DIR := "user://models"
 const SIZE_PRESETS := [Vector2i(384, 384), Vector2i(384, 512), Vector2i(512, 384), Vector2i(512, 512)]
-const COMPONENTS := {
-	"clip_l_path": "clip_l.safetensors", "clip_g_path": "clip_g.safetensors",
-	"vae_path": "sdxl_vae.safetensors",
-}
 const INK := Color("#f3f0ff")
 const MUTED := Color("#acabc6")
 const ACCENT := Color("#c3b4ff")
@@ -218,7 +214,7 @@ func refresh_models() -> void:
 				model_picker.add_item(filename)
 	if model_paths.is_empty():
 		model_picker.add_item("No GGUF checkpoint")
-		status.text = "Import a quantized SDXL GGUF checkpoint to get started."
+		status.text = "Import an all-in-one SDXL GGUF checkpoint to get started."
 	else:
 		var selected := model_paths.find(str(config.get_value("model", "path", "")))
 		model_picker.select(maxi(0, selected))
@@ -324,16 +320,11 @@ func generate() -> void:
 		refresh_models()
 		status.text = "Checkpoint missing. Scan for models and select another file."
 		return
-	var components := {}
-	for key: String in COMPONENTS:
-		var path := checkpoint.get_base_dir().path_join(COMPONENTS[key])
-		if FileAccess.file_exists(path):
-			components[key] = ProjectSettings.globalize_path(path)
 	working_seed = randi() if seed_text.is_empty() else seed_text.to_int()
 	working_dimensions = SIZE_PRESETS[shape_picker.selected]
 	working_steps = int(steps_control.value)
 	engine.prepare()
-	start_job("render", engine.render.bind(ProjectSettings.globalize_path(checkpoint), components,
+	start_job("render", engine.render.bind(ProjectSettings.globalize_path(checkpoint),
 		prompt, negative_box.text, working_dimensions.x, working_dimensions.y, working_seed,
 		working_steps, guidance_control.value))
 

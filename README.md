@@ -10,19 +10,13 @@ Inkframe is a Godot Android app for generating SDXL illustrations on a Quest 3S.
 
 ## Load a model
 
-Use a quantized **SDXL GGUF checkpoint**. For Illustrious-style results, choose a GGUF made from an Illustrious XL base or fine-tune. Start with a complete Q4_0 checkpoint that contains the UNet, both text encoders, and the VAE. Model weights are a separate download.
+Use an all-in-one **SDXL GGUF checkpoint** built for stable-diffusion.cpp. The checkpoint must contain the UNet, both text encoders, and the VAE. Model weights are a separate download. For Illustrious-style results, you can start with the [Illustrious XL v2.0 Q4_K_S GGUF](https://huggingface.co/off-grid-ai/illustrious-xl-v2.0-GGUF/blob/main/illustrious-xl-v2.0-Q4_K_S.gguf), about 2.8 GB. A ComfyUI GGUF that contains only the UNet is incomplete for this app.
 
-Use **Import GGUF** if your headset opens a file picker. Some Quest system versions may lack a compatible file picker. USB works as a setup route and is also how to install an SDXL checkpoint that comes as separate files.
+Use **Import GGUF** if your headset opens a file picker. Some Quest system versions may lack a compatible file picker. You can also copy the model over USB during setup.
 
 ```sh
-adb push Illustrious-Q4_0.gguf /sdcard/Android/data/app.inkframe.offline/files/models/
+adb push illustrious-xl-v2.0-Q4_K_S.gguf /sdcard/Android/data/app.inkframe.offline/files/models/
 ```
-
-For a UNet-only checkpoint, put the matching SDXL components in that same folder under these exact names. Inkframe loads the files it finds automatically.
-
-- `clip_l.safetensors`
-- `clip_g.safetensors`
-- `sdxl_vae.safetensors`
 
 To convert an all-in-one SDXL safetensors checkpoint on your computer, use the stable-diffusion.cpp command-line program.
 
